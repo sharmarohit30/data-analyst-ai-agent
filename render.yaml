@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: data-analyst-ai-agent
+    runtime: docker
+    plan: 0.5c-512mb
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DATA_DIR
+        value: /var/data
+      - key: APP_PASSWORD
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: MAX_QUERY_SECONDS
+        value: "20"
+    disk:
+      name: analyst-data
+      mountPath: /var/data
+      sizeGB: 1
