@@ -1,0 +1,47 @@
+name: Sample sales walkthrough
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -r requirements.txt playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          python -m uvicorn app.main:app --port 8000 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8000/api/health
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page(viewport={"width":1440,"height":960})
+              page.goto("http://127.0.0.1:8000")
+              page.screenshot(path="welcome.png")
+              page.click("#welcomeDemoButton")
+              page.fill("#messageInput","Which category had the most revenue?")
+              with page.expect_response("**/api/chat") as pending:
+                  page.press("#messageInput","Enter")
+              response = pending.value
+              assert response.ok, response.text()
+              result = response.json()
+              assert result["mode"] == "demo" and result["sql"]
+              assert "Electronics" in str(result["rows"][0]), result["rows"]
+              page.get_by_text("Local demo analysis",exact=False).first.wait_for(state="attached")
+              page.screenshot(path="sales.png",full_page=True,animations="disabled")
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-walkthrough
+          path: |
+            welcome.png
+            sales.png
