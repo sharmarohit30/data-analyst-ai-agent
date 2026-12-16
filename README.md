@@ -2,6 +2,21 @@
 
 A local-first full-stack app for exploring CSV and Excel datasets with natural-language questions. The web interface is served by FastAPI, so the project has no separate JavaScript build or Node.js requirement.
 
+## Try the sales demo
+
+Start the app with the setup instructions below, leave the API key blank and click **Explore sample data**. Ask **Which category had the most revenue?** The app groups 192 synthetic sales records by category and displays the SQL behind the answer.
+
+| Category | Total revenue |
+| --- | ---: |
+| Electronics | 2,047,157 |
+| Home | 512,526 |
+| Outdoor | 367,438 |
+| Accessories | 157,583 |
+
+Try **Show the monthly revenue trend** next to see how the same records change over time.
+
+The [Chromium walkthrough](https://github.com/sharmarohit30/data-analyst-ai-agent/actions/workflows/walkthrough.yml) checks the top category in demo mode. Open the [verified run](https://github.com/sharmarohit30/data-analyst-ai-agent/actions/runs/49743272149) and download `sample-walkthrough` for screenshots of the welcome screen and the answer.
+
 ## What it does
 
 - Upload a CSV or `.xlsx` workbook and inspect its fields, missing values, duplicates, row count, and a small preview.
