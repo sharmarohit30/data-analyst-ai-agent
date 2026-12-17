@@ -98,10 +98,12 @@ def _fallback_query(metadata: Dict[str, Any], question: str) -> Tuple[str, str]:
         return "SELECT COUNT(*) AS row_count FROM data", "Count the records in the uploaded dataset."
 
     if any(word in lowered for word in ("trend", "over time", "by month", "monthly", "by date")) and date_column and metric:
-        sql = "SELECT date_trunc('month', {}) AS month, SUM({}) AS total FROM data GROUP BY month ORDER BY month".format(
-            _identifier(date_column["name"]), _identifier(metric["name"])
+        average = bool(re.search(r"\b(?:average|avg|mean)\b", lowered))
+        aggregate, label = ("AVG", "average") if average else ("SUM", "total")
+        sql = "SELECT date_trunc('month', {}) AS month, {}({}) AS {} FROM data GROUP BY month ORDER BY month".format(
+            _identifier(date_column["name"]), aggregate, _identifier(metric["name"]), label
         )
-        return sql, "Aggregate {} by month to show its trend.".format(metric["name"])
+        return sql, "Show the monthly {} of {}.".format(label, metric["name"])
 
     if metric and dimension and any(word in lowered for word in ("by ", "per ", "each ", "top ", "highest", "most", "largest", "best", "compare", "rank")):
         aggregate = "AVG" if any(word in lowered for word in ("average", "mean")) else "SUM"
