@@ -198,7 +198,7 @@
       row.className = `message ${message.role}`;
       const avatar = document.createElement("div");
       avatar.className = "message-avatar";
-      avatar.textContent = message.role === "assistant" ? "✦" : "YOU";
+      avatar.textContent = message.role === "assistant" ? "▤" : "YOU";
       const body = document.createElement("div");
       body.className = "message-body";
       const role = document.createElement("div");
