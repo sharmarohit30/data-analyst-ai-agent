@@ -84,9 +84,9 @@
 
         <section class="conversation-area" id="conversationArea">
           <div class="welcome-state" id="welcomeState">
-            <div class="eyebrow"><span class="sparkle">✦</span> YOUR PERSONAL DATA ANALYST</div>
-            <h1>Make sense of<br /><span>your data.</span></h1>
-            <p class="welcome-copy">Ask a question in plain English. Get a clear answer, the numbers behind it, and a chart you can explore.</p>
+
+            <h1>Ask about <span>your spreadsheet.</span></h1>
+            <p class="welcome-copy">Upload a CSV or Excel file. Each answer includes the table and SQL behind the chart.</p>
             <div class="welcome-actions">
               <button class="button button-primary" id="welcomeUploadButton" type="button">Upload your data <span>↗</span></button>
               <button class="button button-quiet" id="welcomeDemoButton" type="button">Explore sample data</button>
@@ -108,13 +108,13 @@
                 </button>
               </div>
             </div>
-            <div class="welcome-footnote"><span>✦</span> Powered by your data. Backed by transparent SQL.</div>
+
           </div>
 
           <div class="chat-state hidden" id="chatState">
             <div class="chat-intro" id="chatIntro">
-              <div class="assistant-avatar">✦</div>
-              <div><span class="assistant-name">INSIGHTLY</span><p>Your dataset is ready. Ask a question to explore the patterns, compare groups, or spot a trend.</p></div>
+              <div class="assistant-avatar">▤</div>
+              <div><span class="assistant-name">INSIGHTLY</span><p>Your file is ready. Ask a question or choose an example below.</p></div>
             </div>
             <div class="suggestion-row" id="suggestionRow">
               <button data-prompt="Which category had the most revenue?">Top categories <span>↗</span></button>
@@ -139,7 +139,7 @@
     <dialog id="helpDialog" class="help-dialog">
       <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
       <div class="eyebrow">GETTING STARTED</div>
-      <h2>Your analysis stays local</h2>
+      <h2>Demo mode and AI mode</h2>
       <p>Upload a CSV or XLSX file, or try the sample dataset. Without an API key, the app uses a small local demo analyst for basic totals and comparisons.</p>
       <p>To enable AI mode, add your OpenAI API key to the <code>.env</code> file and restart the server. In AI mode, your question, dataset column names, and query results are sent to the configured model provider.</p>
       <p>For important decisions, inspect the SQL and validate the result against your source data.</p>
