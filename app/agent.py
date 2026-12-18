@@ -169,7 +169,7 @@ def _chart_for_result(result: Optional[Dict[str, Any]]) -> Optional[Dict[str, st
 
 def _demo_response(metadata: Dict[str, Any], question: str) -> Dict[str, Any]:
     unsupported = re.search(
-        r"\b(where|filter|only|excluding|except|between|before|after|since|during|forecast|predict|correlat|outlier|anomal|cause|causal|driver|drove|why|last\s+(week|month|quarter|year)|previous\s+(week|month|quarter|year)|prior\s+(week|month|quarter|year)|20\d{2})\b",
+        r"\b(where|filter|only|excluding|except|between|before|after|since|during|forecast\w*|predict\w*|correlat\w*|outliers?|anomal(?:y|ies|ous)|cause[s]?|causal\w*|drivers?|drove|why|last\s+(week|month|quarter|year)|previous\s+(week|month|quarter|year)|prior\s+(week|month|quarter|year)|20\d{2})\b",
         question,
         re.IGNORECASE,
     )
