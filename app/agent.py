@@ -95,6 +95,17 @@ def _fallback_query(metadata: Dict[str, Any], question: str) -> Tuple[str, str]:
     date_column = _choose_date(columns)
 
     if any(word in lowered for word in ("how many rows", "row count", "number of rows", "count rows", "how many records")):
+        # Require an explicit field after the grouping phrase. The default
+        # dimension may be unrelated to the requested breakdown.
+        for column in sorted(columns, key=lambda item: len(item["name"]), reverse=True):
+            pattern = r"\b(?:by|per|for each)\s+" + re.escape(column["name"].casefold()) + r"(?!\w)"
+            if re.search(pattern, lowered):
+                field = _identifier(column["name"])
+                return (
+                    "SELECT {0}, COUNT(*) AS row_count FROM data GROUP BY {0} "
+                    "ORDER BY 2 DESC, 1 ASC LIMIT 10".format(field),
+                    "Show up to ten groups by row count for {}.".format(column["name"]),
+                )
         return "SELECT COUNT(*) AS row_count FROM data", "Count the records in the uploaded dataset."
 
     if any(word in lowered for word in ("trend", "over time", "by month", "monthly", "by date")) and date_column and metric:
