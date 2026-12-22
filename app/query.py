@@ -86,6 +86,25 @@ def validate_readonly_sql(sql: str) -> str:
     return tree.sql(dialect="duckdb")
 
 
+def _result_columns(names: List[str]) -> List[str]:
+    """Keep repeated SQL aliases from overwriting values in JSON rows."""
+    reserved = set(names)
+    seen = set()
+    next_suffix: Dict[str, int] = {}
+    columns = []
+    for name in names:
+        label = name
+        if name in seen:
+            suffix = next_suffix.get(name, 2)
+            while f"{name}_{suffix}" in reserved:
+                suffix += 1
+            label = f"{name}_{suffix}"
+            next_suffix[name] = suffix + 1
+        columns.append(label)
+        seen.add(name)
+    return columns
+
+
 def run_query(dataset_id: str, sql: str) -> Dict[str, Any]:
     safe_sql = validate_readonly_sql(sql)
     database_path = get_database_path(dataset_id)
@@ -99,7 +118,7 @@ def run_query(dataset_id: str, sql: str) -> Dict[str, Any]:
         timer.daemon = True
         timer.start()
         cursor = connection.execute(safe_sql)
-        columns = [description[0] for description in (cursor.description or [])]
+        columns = _result_columns([description[0] for description in (cursor.description or [])])
         values = cursor.fetchmany(MAX_RESULT_ROWS + 1)
         truncated = len(values) > MAX_RESULT_ROWS
         values = values[:MAX_RESULT_ROWS]
