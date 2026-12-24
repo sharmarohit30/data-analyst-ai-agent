@@ -69,7 +69,8 @@ def _infer_date_columns(frame: pd.DataFrame) -> pd.DataFrame:
             continue
         parsed = pd.to_datetime(series, errors="coerce")
         parsed_count = int(parsed.notna().sum())
-        if parsed_count / non_null >= 0.85:
+        # Preserve mixed columns rather than silently replacing values like "pending" with NaT.
+        if parsed_count == non_null:
             frame[name] = parsed
     return frame
 
