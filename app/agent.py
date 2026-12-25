@@ -95,6 +95,19 @@ def _fallback_query(metadata: Dict[str, Any], question: str) -> Tuple[str, str]:
     date_column = _choose_date(columns)
 
     if any(word in lowered for word in ("how many rows", "row count", "number of rows", "count rows", "how many records")):
+        # Require an explicit field after the grouping phrase. The default
+        # dimension may be unrelated to the requested breakdown.
+        for column in sorted(columns, key=lambda item: len(item["name"]), reverse=True):
+            pattern = r"\b(?:by|per|for each)\s+" + re.escape(column["name"].casefold()) + r"\s*[?.!]*\s*$"
+            if re.search(pattern, lowered):
+                field = _identifier(column["name"])
+                return (
+                    "SELECT {0}, COUNT(*) AS row_count FROM data GROUP BY {0} "
+                    "ORDER BY 2 DESC, 1 ASC LIMIT 10".format(field),
+                    "Show up to ten groups by row count for {}.".format(column["name"]),
+                )
+        if re.search(r"\b(?:by|per|for each)\b", lowered):
+            return "", "Please use one exact column name after by, per or for each."
         return "SELECT COUNT(*) AS row_count FROM data", "Count the records in the uploaded dataset."
 
     if any(word in lowered for word in ("trend", "over time", "by month", "monthly", "by date")) and date_column and metric:
@@ -173,9 +186,10 @@ def _demo_response(metadata: Dict[str, Any], question: str) -> Dict[str, Any]:
         question,
         re.IGNORECASE,
     )
-    if unsupported:
+    sql, purpose = ("", "") if unsupported else _fallback_query(metadata, question)
+    if not sql:
         return {
-            "answer": "That question needs filtering or deeper reasoning. Local demo mode supports basic totals, averages, row counts, top groupings, and monthly trends. Add an OpenAI API key to enable the full analysis agent.",
+            "answer": purpose or "That question needs filtering or deeper reasoning. Local demo mode supports basic totals, averages, row counts, top groupings, and monthly trends. Add an OpenAI API key to enable the full analysis agent.",
             "sql": None,
             "purpose": None,
             "columns": [],
@@ -185,7 +199,6 @@ def _demo_response(metadata: Dict[str, Any], question: str) -> Dict[str, Any]:
             "chart": None,
             "mode": "demo",
         }
-    sql, purpose = _fallback_query(metadata, question)
     result = run_query(metadata["id"], sql)
     summary = _result_summary(result, purpose)
     answer = "{} This is the local demo analyst; add an OpenAI API key to enable conversational reasoning.".format(summary)
