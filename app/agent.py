@@ -100,7 +100,7 @@ def _fallback_query(metadata: Dict[str, Any], question: str) -> Tuple[str, str]:
     if any(word in lowered for word in ("trend", "over time", "by month", "monthly", "by date")) and date_column and metric:
         average = bool(re.search(r"\b(?:average|avg|mean)\b", lowered))
         aggregate, label = ("AVG", "average") if average else ("SUM", "total")
-        sql = "SELECT date_trunc('month', {}) AS month, {}({}) AS {} FROM data GROUP BY month ORDER BY month".format(
+        sql = "SELECT date_trunc('month', {}) AS month, {}({}) AS {} FROM data GROUP BY 1 ORDER BY 1".format(
             _identifier(date_column["name"]), aggregate, _identifier(metric["name"]), label
         )
         return sql, "Show the monthly {} of {}.".format(label, metric["name"])
